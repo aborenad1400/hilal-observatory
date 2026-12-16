@@ -64,13 +64,17 @@ body:has(#arPanel:not([hidden])){overflow:hidden}
  #arPanel.calibrating #lensWarning{display:none}
  #arPanel.calibrating button{min-height:44px}
 }
-</style></head><body><header><div><h1>☾ مرصد الهلال</h1><small>المرصد الفلكي التفاعلي · الإصدار 1.6</small></div><small id="engine">محرك الحساب: Astronomy Engine 2.1.19 · دون إنترنت</small></header><main>
+#arPanel.calibrating #drawing{display:none}
+#finder.ringOnly #phaseIcon{display:none}
+#finder.ringOnly #band{mask-image:radial-gradient(circle at var(--mx,-50px) var(--my,-50px),transparent 20px,black 22px)}
+#spot{background:transparent}
+</style></head><body><header><div><h1>☾ مرصد الهلال</h1><small>المرصد الفلكي التفاعلي · الإصدار 1.7</small></div><small id="engine">محرك الحساب: Astronomy Engine 2.1.19 · دون إنترنت</small></header><main>
 <section><h2>الموقع والتاريخ</h2><div class="fields"><div><label for="city">موقع الراصد</label><select id="city"><option value="current">موقعي الحالي</option><option selected value="18.30,42.73">خميس مشيط</option><option value="18.22,42.51">أبها</option><option value="18.54,42.05">محايل عسير</option><option value="19.12,41.92">المجاردة</option><option value="21.42,39.83">مكة المكرمة</option><option value="24.47,39.61">المدينة المنورة</option><option value="24.71,46.68">الرياض</option><option value="21.54,39.17">جدة</option><option value="26.42,50.09">الدمام</option><option value="27.62,38.55">تيماء</option><option value="25.92,45.39">سدير</option><optgroup label="ساحل تهامة ومراكز القنفذة"><option value="18.5336,41.3936">شاطئ سعيدة الصوالحة (الكورنيش)</option><option value="18.2172,41.5364">البرك</option><option value="18.0019,41.6791">القحمة</option><option value="18.7000,41.3333">حلي (القنفذة)</option><option value="18.9670,41.2500">القوز (القنفذة)</option></optgroup><option value="custom">إحداثيات يدوية</option></select><small id="sitecoords" dir="ltr" style="display:block;text-align:right"></small><small id="geoMsg" role="status"></small></div><div><label for="date">التاريخ الميلادي</label><input type="date" id="date" min="1901-01-01" max="2099-12-31"></div><div><label for="time">وقت الرصد (بتوقيت السعودية)</label><input type="time" id="time"><small id="timehint"></small></div><div><label for="mode">طريقة ضبط وقت الرصد</label><select id="mode"><option value="auto" selected>تلقائي — وقت غروب الشمس</option><option value="manual">يدوي — وقت أختاره</option></select></div><div><label for="zoom">نطاق السماء</label><select id="zoom"><option value="30">تكبير ±30°</option><option value="60" selected>الأفق الغربي ±60°</option><option value="180">السماء كاملة</option></select></div></div><div class="fields" id="custom" hidden style="margin-top:8px"><div><label for="lat">خط العرض</label><input id="lat" type="number" min="-60" max="60" step="any" value="18.3"></div><div><label for="lon">خط الطول (شرق موجب)</label><input id="lon" type="number" min="-180" max="180" step="any" value="42.73"></div></div><div class="buttons"><button id="now">الآن</button><button id="sunset" class="primary">العودة إلى الغروب التلقائي</button><button id="demo">مثال ترائي</button><button id="print">طباعة التقرير</button></div><h3>الرصد المباشر بالكاميرا</h3>
 <div class="buttons"><button class="primary" id="track">أين القمر الآن؟</button><button id="camera">ترائي الهلال بعد الغروب</button></div>
 <small>التتبّع متاح ليلًا ونهارًا في جميع الأطوار. أبقِ الهاتف ونظرك بعيدًا عن الشمس، ولا تعتمد على التنبيه لحماية العين.</small>
 <small id="camStatus" role="status"></small>
 <div id="arPanel" hidden>
-  <div id="finder">
+  <div id="finder" class="ringOnly">
     <video id="feed" muted playsinline autoplay></video>
     <div id="overlay" hidden>
       <div id="level"></div>
@@ -86,11 +90,12 @@ body:has(#arPanel:not([hidden])){overflow:hidden}
   </div>
   <div id="dock">
     <div id="notice"><span id="hint"></span> <span role="status" id="calResult"></span> <span id="lensWarning" style="color:#ffcf7c"></span></div>
+    <button id="drawing" aria-pressed="false">إظهار الرسم</button>
     <button id="calibrate" disabled>معايرة بالقمر</button><button id="cancelCal" hidden>إلغاء</button>
     <details id="tuning"><summary>ضبط العدسة</summary>
     <small id="lensStatus" role="status"></small>
     <button id="resetLens">استعادة الإعدادات الافتراضية</button>
-    <button id="resetBias">تصفير التصحيح</button>
+    <button id="resetBias">تصفير السمت والارتفاع</button>
     <small>قارن اتجاه العدسة بمعلم معروف الاتجاه وأضف الفرق. اضبط عرض المشهد حسب زاوية العدسة في الوضع الطولي.</small>
     <label>تصحيح الاتجاه <output id="biasOut">0°</output><input type="range" dir="ltr" id="bias" step="0.1" min="-45" max="45" value="0"></label>
     <label>مجال الرؤية على الضلع الأقصر <output id="fovOut">48°</output><input type="range" dir="ltr" id="fov" min="25" max="100" value="48"></label>
@@ -654,20 +659,27 @@ for(const id of ['lat','lon','city']) $(id).addEventListener('input',clearAim);
 let listening=false, watchdog, lastAbsolute=-Infinity;
 const eventsToRead=['deviceorientationabsolute','deviceorientation'];
 // Rotate the device basis into screen coordinates without changing the optical axis.
-function projectMoon(m,yaw,b,g,w,h,fov,rotation=0){
+function projectMoon(m,yaw,b,g,w,h,fov,rotation=0,pitch=0){
   const d=m.az-yaw, east=cos(m.h)*sin(d), north=cos(m.h)*cos(d), up=sin(m.h);
   const right=cos(g)*east+sin(g)*(sin(b)*north-cos(b)*up);
   const vertical=cos(b)*north+sin(b)*up;
-  const depth=-sin(g)*east+cos(g)*(sin(b)*north-cos(b)*up);
+  const forward=-sin(g)*east+cos(g)*(sin(b)*north-cos(b)*up);
   const c=cos(rotation), r=sin(rotation);
   const f=Math.min(w,h)/(2*Math.tan(fov*R/2));
-  const x=w/2+f*(c*right-r*vertical)/depth;
-  const y=h/2-f*(r*right+c*vertical)/depth;
   const az=norm(yaw+atan(-sin(g),sin(b)*cos(g)));
-  const alt=asin(-cos(b)*cos(g));
-  // Closest point of the horizon to the centre, including vertical horizons.
-  const nx=-cos(b)*sin(g)*c-sin(b)*r, ny=cos(b)*sin(g)*r-sin(b)*c;
-  const scale=f*cos(b)*cos(g)/Math.max(1e-10,nx*nx+ny*ny);
+  const rawAlt=asin(-cos(b)*cos(g));
+  const alt=Math.max(-90,Math.min(90,rawAlt+pitch));
+  const tilt=alt-rawAlt;
+  // Rotate the optical axis toward the zenith, preserving the screen roll.
+  const length=Math.max(1e-9,cos(rawAlt));
+  const nx=(-cos(b)*sin(g)*c-sin(b)*r)/length;
+  const ny=(cos(b)*sin(g)*r-sin(b)*c)/length;
+  const sx=c*right-r*vertical, sy=-r*right-c*vertical;
+  const verticalPart=sx*nx+sy*ny;
+  const depth=forward*cos(tilt)+verticalPart*sin(tilt);
+  const shift=verticalPart*(cos(tilt)-1)-forward*sin(tilt);
+  const x=w/2+f*(sx+shift*nx)/depth, y=h/2+f*(sy+shift*ny)/depth;
+  const scale=-f*sin(alt)/Math.max(1e-9,cos(alt));
   return {x,y,az,alt,depth,inside:depth>0&&x>=0&&x<=w&&y>=0&&y<=h,
     hx:w/2+scale*nx,hy:h/2+scale*ny,roll:atan(nx,-ny)};
 }
@@ -685,7 +697,7 @@ function cameraReadings(session,v){
       `البعد عن مركز الصورة ${fmt(skyDistance(m,{az:v.az,h:v.alt}))}°`);
     const source=borrowedFrom===null?(adjustedAt===null?'دون معايرة':'معايرة مستقلة'):
       (borrowedFrom===0?'تقدير من الطول':'تقدير من العرض');
-    lines.push((orientationKey?'عرض':'طول')+' · '+source+' · '+$('bias').value+'°');
+    lines.push((orientationKey?'عرض':'طول')+' · '+source+' · سمت '+$('bias').value+'° · ارتفاع '+fmt(pitchBias)+'°');
   }
   const accuracy=session.accuracy;
   lines.push('دقة الموقع '+(Number.isFinite(session.radius)?'±'+Math.ceil(session.radius)+' م':'غير متاحة')+
@@ -743,7 +755,13 @@ function showQuality(a){
   $('quality').style.color=color;
   $('quality').textContent='● البوصلة '+text;
 }
+$('drawing').onclick=()=>{
+  const ring=$('finder').classList.toggle('ringOnly');
+  $('drawing').textContent=ring?'إظهار الرسم':'إخفاء الرسم';
+  $('drawing').setAttribute('aria-pressed',String(!ring));
+};
 function resetCalibration(){
+  if(cameraSession) cameraSession.batch=null;
   $('arPanel').classList.remove('calibrating');
   $('calibrate').textContent='معايرة بالقمر';
   $('cancelCal').hidden=true;
@@ -765,7 +783,7 @@ for(const button of document.querySelectorAll('#field-guide [data-height]')){
 const lensKey='hilal-observatory.lens.v1';
 let adjustedAt=null, storageError=false;
 // Keep the legacy portrait record and optional independent landscape corrections.
-let orientationKey=0, quarterTurn=0;
+let orientationKey=0, quarterTurn=0, pitchBias=0;
 const profiles={};
 let borrowedFrom=null;
 const cleared=new Set();
@@ -787,10 +805,11 @@ function applyProfile(key){
   $('bias').value=profile?.bias??0;
   adjustedAt=profile?.adjustedAt??null;
   quarterTurn=profile?.quarterTurn??0;
+  pitchBias=borrowedFrom===null?profile?.pitch??0:0;
 }
 function rememberOrientation(){
   if(borrowedFrom!==null) return;
-  profiles[orientationKey]={bias:+$('bias').value,adjustedAt,quarterTurn};
+  profiles[orientationKey]={bias:+$('bias').value,adjustedAt,quarterTurn,pitch:pitchBias};
 }
 function syncOrientation(){
   const angle=screenRotation();
@@ -808,7 +827,7 @@ function displayLens(message){
   for(const id of ['bias','fov']) $(id+'Out').textContent=$(id).value+'°';
   const date=adjustedAt===null?'لا توجد معايرة للاتجاه':
     'آخر ضبط للاتجاه '+new Date(adjustedAt).toLocaleString('ar-SA-u-ca-gregory',{dateStyle:'medium',timeStyle:'short'});
-  $('lensStatus').textContent=date+' · '+message;
+  $('lensStatus').textContent=date+' · تصحيح الارتفاع '+fmt(pitchBias)+'° · '+message;
   lensWarning(cameraSession?.accuracy);
 }
 function lensWarning(accuracy){
@@ -827,6 +846,7 @@ function saveLens(){
   rememberOrientation();
   const portrait=profiles[0];
   const record={bias:portrait.bias,fov,adjustedAt:portrait.adjustedAt};
+  if(portrait.pitch) record.pitch=portrait.pitch;
   for(const key of [90,270]){
     if(profiles[key]?.adjustedAt!=null) record[key]=profiles[key];
   }
@@ -841,6 +861,9 @@ function saveLens(){
     storageError=true;
     displayLens('لم يتم حفظ التغيير');
   }
+}
+function validPitch(value){
+  return Number.isFinite(value)&&Math.abs(value)<=3?value:0;
 }
 function restoreLens(){
   let raw;
@@ -858,19 +881,20 @@ function restoreLens(){
       const entry=data[key];
       if(entry&&Number.isFinite(entry.bias)&&Math.abs(entry.bias)<=45&&
          [-90,0,90].includes(entry.quarterTurn)&&Number.isSafeInteger(entry.adjustedAt)&&
-         entry.adjustedAt>0&&entry.adjustedAt<8640000000000000) profiles[key]=entry;
+         entry.adjustedAt>0&&entry.adjustedAt<8640000000000000) profiles[key]={...entry,pitch:validPitch(entry.pitch)};
     }
     if(Array.isArray(data.cleared)) for(const key of data.cleared)
       if([0,90,270].includes(key)) cleared.add(key);
     $('bias').value=data.bias;
     $('fov').value=data.fov;
     adjustedAt=data.adjustedAt;
+    pitchBias=validPitch(data.pitch);
   }catch{ return displayLens('تعذّرت قراءة المعايرة السابقة، استُخدمت القيم الافتراضية'); }
   displayLens('استُعيدت الإعدادات المحفوظة');
 }
 function setBias(degrees,stamp=Date.now()){
   $('bias').value=degrees.toFixed(1);
-  if(stamp===null) quarterTurn=0;
+  if(stamp===null) quarterTurn=pitchBias=0;
   borrowedFrom=null;
   if(stamp!==null) cleared.delete(orientationKey);
   adjustedAt=stamp;
@@ -890,7 +914,7 @@ $('resetBias').onclick=()=>{
   cleared.add(orientationKey);
   resetCalibration();
   setBias(0,null);
-  $('calResult').textContent='تم تصفير تصحيح الاتجاه';
+  $('calResult').textContent='تم تصفير تصحيح السمت والارتفاع';
 };
 $('calibrate').onclick=()=>{
   const session=cameraSession;
@@ -905,10 +929,30 @@ $('calibrate').onclick=()=>{
     $('calResult').textContent='';
     return;
   }
+  if(session.batch) return;
+  session.batch={started:performance.now(),samples:[],rotation:screenRotation(),ios:session.raw.ios};
+  $('calResult').textContent='ثبّت الهاتف لجمع ٨ قراءات…';
+};
+function collectReading(session){
+  const batch=session.batch;
+  if(!batch) return;
+  const {rotation,ios,b,g,yaw}=session.raw;
+  if(rotation!==batch.rotation||ios!==batch.ios) return;
+  const samples=batch.samples;
+  if(session.sampleTime-(samples.at(-1)?.time??batch.started)<60) return;
+  samples.push({time:session.sampleTime,az:norm(yaw+atan(-sin(g),sin(b)*cos(g))),alt:asin(-cos(b)*cos(g))});
+  if(samples.length<8) return;
+  session.batch=null;
+  drawCamera(session);
+  if(session!==cameraSession||$('calibrate').disabled||!$('arPanel').classList.contains('calibrating')) return;
   const {m}=session.p;
-  const {yaw,b,g}=session.raw;
-  const axis=norm(yaw+atan(-sin(g),sin(b)*cos(g)));
-  const dh=m.h-asin(-cos(b)*cos(g));
+  const axis=norm(atan(samples.reduce((s,v)=>s+sin(v.az),0),samples.reduce((s,v)=>s+cos(v.az),0)));
+  const altitude=samples.reduce((s,v)=>s+v.alt,0)/samples.length;
+  if(samples.some(v=>Math.abs(sg(v.az-axis))>2||Math.abs(v.alt-altitude)>1)){
+    $('calResult').textContent='تحرّك الهاتف. ثبّت القمر في المركز وأعد التأكيد.';
+    return;
+  }
+  const dh=m.h-altitude;
   if(Math.abs(dh)>3){
     $('calResult').textContent=(dh>0?'ارفع':'اخفض')+' العدسة نحو '+fmt(Math.abs(dh))+'° ثم أعد التأكيد عند تمركز القمر.';
     return;
@@ -923,13 +967,14 @@ $('calibrate').onclick=()=>{
     $('calResult').textContent='فرق السمت '+fmt(Math.abs(delta))+'° كبير. تحقّق من البوصلة وتمركز القمر ثم أعد المحاولة.';
     return;
   }
+  pitchBias=Math.round(dh*100)/100;
   quarterTurn=turn;
   setBias(correction);
   resetCalibration();
   session.pose=null;
   Object.assign(session,session.raw);
   $('calResult').textContent=(orientationKey?'تمت معايرة العرض':'تمت معايرة الطول')+
-    (turn?' مع تعويض ربع دورة':'')+' · التصحيح '+fmt(correction)+'°';
+    (turn?' مع تعويض ربع دورة':'')+' · السمت '+fmt(correction)+'° · الارتفاع '+fmt(pitchBias)+'°';
   drawCamera(session);
 };
 function drawBand(session,project){
@@ -971,6 +1016,10 @@ function drawCamera(session){
     return endCamera('التوجيه متوقف لقرب القمر من الشمس. لا تنظر إلى الشمس.');
   if(!session.ready) return;
   syncOrientation();
+  if(session.batch&&performance.now()-session.batch.started>4000){
+    session.batch=null;
+    $('calResult').textContent='لم تكتمل القراءات. تحقّق من الحساسات وأعد التأكيد.';
+  }
   const {sampleTime,b,g,yaw}=session;
   $('light').textContent='الإضاءة '+fmt(session.p.ill*100)+'٪';
   const w=feed.clientWidth,h=feed.clientHeight;
@@ -992,7 +1041,7 @@ function drawCamera(session){
   const scale=Math.max(w/vw,h/vh);
   const fov=2*atan(Math.min(w,h)*Math.tan(+$('fov').value*R/2),Math.min(vw,vh)*scale);
   const rot=screenRotation(), bias=+$('bias').value+(session.raw.ios?quarterTurn:0);
-  const project=body=>projectMoon(body,yaw+bias,b,g,w,h,fov,rot);
+  const project=body=>projectMoon(body,yaw+bias,b,g,w,h,fov,rot,pitchBias);
   const v=project(m);
   const raw=session.raw;
   const instant=projectMoon(m,raw.yaw+bias,raw.b,raw.g,w,h,fov,rot);
@@ -1003,7 +1052,7 @@ function drawCamera(session){
   $('hint').textContent=daylight?'لا تنظر إلى الشمس. المعايرة بعد الغروب فقط.':
     Math.abs(m.h)>85?'القمر قريب من سمت الرأس. انتظر حتى ينخفض عن 85°.':
     $('arPanel').classList.contains('calibrating')?'ضع القمر الحقيقي المرئي وسط العلامة وثبّت الهاتف ثم أكّد.':
-    'القمر المرسوم مكبّر. الشريط يبيّن هامش السمت عند توفره.';
+    'الدائرة للموقع المتوقع. الشريط لهامش السمت، والرسم مكبّر.';
   $('finder').classList.toggle('masked',blocked);
   cameraReadings(session,blocked?null:v);
   $('overlay').hidden=blocked;
@@ -1018,6 +1067,7 @@ function drawCamera(session){
   $('level').style.transform='translateX(-50%) rotate('+v.roll+'deg)';
   drawBand(session,project);
   $('spot').hidden=!v.inside;
+  if(!v.inside) $('band').style.setProperty('--mx','-50px');
   if(v.inside){
     const tilt=limbAngle(session.p)*R;
     const tangent=project({az:m.az+0.001*Math.cos(tilt)/Math.max(0.001,cos(m.h)),h:m.h-0.001*Math.sin(tilt)});
@@ -1029,6 +1079,8 @@ function drawCamera(session){
       session.iconTime=session.time;
     }
     $('phaseIcon').style.transform='rotate('+rotation+'deg)';
+    $('band').style.setProperty('--mx',v.x+'px');
+    $('band').style.setProperty('--my',v.y+'px');
     $('spot').style.left=v.x+'px';
     $('spot').style.top=v.y+'px';
     $('directions').textContent='';
@@ -1056,6 +1108,7 @@ async function startCamera(tracking){
     const sampleTime=performance.now();
     session.raw={b,g,yaw,ios,rotation:screenRotation()};
     Object.assign(session,smoothPose(session,b,g,yaw,sampleTime),{accuracy:e.webkitCompassAccuracy,sampleTime});
+    collectReading(session);
   };
   let failure='تعذر الحصول على إذن الحركة والاتجاه.';
   try{
