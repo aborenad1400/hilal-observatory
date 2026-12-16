@@ -10,11 +10,13 @@
 #directions:not(:empty){position:absolute;bottom:6%;left:50%;transform:translateX(-50%);width:max-content;max-width:95%;text-align:center;direction:rtl;background:#061323de;color:white;padding:6px 12px;border-radius:14px}
 #camData,#camStatus{display:block;color:#ffdf9c;margin:8px 0}
 #arPanel summary{cursor:pointer;padding:10px 0}
-</style></head><body><header><div><h1>☾ مرصد الهلال</h1><small>المرصد الفلكي التفاعلي · الإصدار 0.9</small></div><small id="engine">محرك الحساب: Astronomy Engine 2.1.19 · دون إنترنت</small></header><main>
-<section><h2>الموقع والتاريخ</h2><div class="fields"><div><label for="city">موقع الراصد</label><select id="city"><option value="current">موقعي الحالي</option><option selected value="18.30,42.73">خميس مشيط</option><option value="18.22,42.51">أبها</option><option value="18.54,42.05">محايل عسير</option><option value="19.12,41.92">المجاردة</option><option value="21.42,39.83">مكة المكرمة</option><option value="24.47,39.61">المدينة المنورة</option><option value="24.71,46.68">الرياض</option><option value="21.54,39.17">جدة</option><option value="26.42,50.09">الدمام</option><option value="27.62,38.55">تيماء</option><option value="25.92,45.39">سدير</option><optgroup label="ساحل تهامة ومراكز القنفذة"><option value="18.5336,41.3936">شاطئ سعيدة الصوالحة (الكورنيش)</option><option value="18.2172,41.5364">البرك</option><option value="18.0019,41.6791">القحمة</option><option value="18.7000,41.3333">حلي (القنفذة)</option><option value="18.9670,41.2500">القوز (القنفذة)</option></optgroup><option value="custom">إحداثيات يدوية</option></select><small id="sitecoords" dir="ltr" style="display:block;text-align:right"></small><small id="geoMsg" role="status"></small></div><div><label for="date">التاريخ الميلادي</label><input type="date" id="date" min="1901-01-01" max="2099-12-31"></div><div><label for="time">وقت الرصد (بتوقيت السعودية)</label><input type="time" id="time"><small id="timehint"></small></div><div><label for="mode">طريقة ضبط وقت الرصد</label><select id="mode"><option value="auto" selected>تلقائي — وقت غروب الشمس</option><option value="manual">يدوي — وقت أختاره</option></select></div><div><label for="zoom">نطاق السماء</label><select id="zoom"><option value="30">تكبير ±30°</option><option value="60" selected>الأفق الغربي ±60°</option><option value="180">السماء كاملة</option></select></div></div><div class="fields" id="custom" hidden style="margin-top:8px"><div><label for="lat">خط العرض</label><input id="lat" type="number" min="-60" max="60" step="any" value="18.3"></div><div><label for="lon">خط الطول (شرق موجب)</label><input id="lon" type="number" min="-180" max="180" step="any" value="42.73"></div></div><div class="buttons"><button id="now">الآن</button><button id="sunset" class="primary">العودة إلى الغروب التلقائي</button><button id="demo">مثال ترائي</button><button id="print">طباعة التقرير</button></div><div class="buttons"><button class="primary" id="camera">📷 الرصد بالكاميرا</button></div>
+#finder.masked video{opacity:0}#finder.masked #directions{bottom:40%}</style></head><body><header><div><h1>☾ مرصد الهلال</h1><small>المرصد الفلكي التفاعلي · الإصدار 1.0</small></div><small id="engine">محرك الحساب: Astronomy Engine 2.1.19 · دون إنترنت</small></header><main>
+<section><h2>الموقع والتاريخ</h2><div class="fields"><div><label for="city">موقع الراصد</label><select id="city"><option value="current">موقعي الحالي</option><option selected value="18.30,42.73">خميس مشيط</option><option value="18.22,42.51">أبها</option><option value="18.54,42.05">محايل عسير</option><option value="19.12,41.92">المجاردة</option><option value="21.42,39.83">مكة المكرمة</option><option value="24.47,39.61">المدينة المنورة</option><option value="24.71,46.68">الرياض</option><option value="21.54,39.17">جدة</option><option value="26.42,50.09">الدمام</option><option value="27.62,38.55">تيماء</option><option value="25.92,45.39">سدير</option><optgroup label="ساحل تهامة ومراكز القنفذة"><option value="18.5336,41.3936">شاطئ سعيدة الصوالحة (الكورنيش)</option><option value="18.2172,41.5364">البرك</option><option value="18.0019,41.6791">القحمة</option><option value="18.7000,41.3333">حلي (القنفذة)</option><option value="18.9670,41.2500">القوز (القنفذة)</option></optgroup><option value="custom">إحداثيات يدوية</option></select><small id="sitecoords" dir="ltr" style="display:block;text-align:right"></small><small id="geoMsg" role="status"></small></div><div><label for="date">التاريخ الميلادي</label><input type="date" id="date" min="1901-01-01" max="2099-12-31"></div><div><label for="time">وقت الرصد (بتوقيت السعودية)</label><input type="time" id="time"><small id="timehint"></small></div><div><label for="mode">طريقة ضبط وقت الرصد</label><select id="mode"><option value="auto" selected>تلقائي — وقت غروب الشمس</option><option value="manual">يدوي — وقت أختاره</option></select></div><div><label for="zoom">نطاق السماء</label><select id="zoom"><option value="30">تكبير ±30°</option><option value="60" selected>الأفق الغربي ±60°</option><option value="180">السماء كاملة</option></select></div></div><div class="fields" id="custom" hidden style="margin-top:8px"><div><label for="lat">خط العرض</label><input id="lat" type="number" min="-60" max="60" step="any" value="18.3"></div><div><label for="lon">خط الطول (شرق موجب)</label><input id="lon" type="number" min="-180" max="180" step="any" value="42.73"></div></div><div class="buttons"><button id="now">الآن</button><button id="sunset" class="primary">العودة إلى الغروب التلقائي</button><button id="demo">مثال ترائي</button><button id="print">طباعة التقرير</button></div><h3>الرصد المباشر بالكاميرا</h3>
+<div class="buttons"><button class="primary" id="track">أين القمر الآن؟</button><button id="camera">ترائي الهلال بعد الغروب</button></div>
+<small>التتبّع متاح ليلًا ونهارًا في جميع الأطوار. أبقِ الهاتف ونظرك بعيدًا عن الشمس، ولا تعتمد على التنبيه لحماية العين.</small>
 <small id="camStatus" role="status"></small>
 <div id="arPanel" hidden>
-  <p>بعد غروب الشمس فقط، أمسك الهاتف عموديًا والشاشة نحوك. الدائرة تقديرية ولا تثبت الرؤية. لا تنظر إلى الشمس.</p>
+  <p>أمسك الهاتف عموديًا والشاشة نحوك. الدائرة تقديرية ولا تثبت الرؤية. لا تنظر إلى الشمس.</p>
   <div id="finder">
     <video id="feed" muted playsinline autoplay></video>
     <div id="overlay" hidden><div id="level"></div><div id="spot" hidden></div></div>
@@ -474,7 +476,10 @@ function alignment(p,heading,tilt){
     return 'يلزم اتجاه بوصلة وميل صالحان';
   if(!(p.s.h < -1)) return 'انتظر حتى تغرب الشمس تمامًا';
   if(!(p.m.h > 0)) return 'القمر عند الأفق أو تحته الآن';
-  const dx=sg(p.m.az-heading), dy=p.m.h-tilt;
+  return movement(p.m,heading,tilt);
+}
+function movement(m,heading,tilt){
+  const dx=sg(m.az-heading), dy=m.h-tilt;
   const moves=[];
   if(Math.abs(dx)>2) moves.push((dx>0?'يمينًا → ':'يسارًا ← ')+fmt(Math.abs(dx))+'°');
   if(Math.abs(dy)>2) moves.push((dy>0?'ارفع ↑ ':'اخفض ↓ ')+fmt(Math.abs(dy))+'°');
@@ -512,6 +517,22 @@ function projectMoon(m,yaw,b,g,w,h,fov){
     horizon:h/2-f*cos(b)*cos(g)/sin(b),roll:atan(-cos(b)*sin(g),sin(b))};
 }
 
+function nextRiseMessage(now,site){
+  const rise=engine.SearchRiseSet('Moon',new engine.Observer(...site,0),1,new Date(now),3);
+  const message='مركز القمر عند الأفق أو تحته الآن. ';
+  if(!rise) return message+'لا يوجد طلوع محسوب خلال ثلاثة أيام.';
+  const at=rise.date.getTime();
+  return message+'الطلوع القادم '+dateStr(at)+' الساعة '+timeStr(at)+' بتوقيت السعودية.';
+}
+function skyDistance(a,b){
+  const v=sin(a.h)*sin(b.h)+cos(a.h)*cos(b.h)*cos(a.az-b.az);
+  return Math.acos(Math.max(-1,Math.min(1,v)))/R;
+}
+// Conservative display limits, not a guarantee of sensor accuracy or eye safety.
+function nearSolarField(s,v,w,h,fov){
+  const halfDiagonal=Math.atan(Math.hypot(w,h)/w*Math.tan(fov*R/2))/R;
+  return !(skyDistance(s,{az:v.az,h:v.alt})>halfDiagonal+15);
+}
 let cameraSession=null;
 const feed=$('feed');
 function endCamera(message=''){
@@ -524,7 +545,10 @@ function endCamera(message=''){
   }
   feed.srcObject=null;
   $('arPanel').hidden=$('overlay').hidden=true;
-  $('camera').textContent='📷 الرصد بالكاميرا';
+  $('camera').textContent='ترائي الهلال بعد الغروب';
+  $('track').textContent='أين القمر الآن؟';
+  $('camera').disabled=$('track').disabled=false;
+  $('finder').classList.add('masked');
   $('camStatus').textContent=message;
   $('directions').textContent=$('camData').textContent='';
 }
@@ -536,10 +560,16 @@ function drawCamera(session){
     session.time=now;
   }
   const {s,m}=session.p;
-  if(!(s.h < -1)) return endCamera('انتظر حتى تغرب الشمس تمامًا في موقعك.');
-  if(!(m.h > 0)) return endCamera('القمر عند الأفق أو تحته الآن.');
+  const daylight=!(s.h < -1);
+  if(daylight&&!session.tracking) return endCamera('لترائي الهلال انتظر حتى تغرب الشمس تمامًا في موقعك.');
+  if(!(m.h>0)) return endCamera(nextRiseMessage(now,session.site));
+  if(daylight&&!(session.p.elong>60))
+    return endCamera('التوجيه متوقف لقرب القمر من الشمس. لا تنظر إلى الشمس.');
   if(!session.ready) return;
   const {sampleTime,b,g,yaw}=session;
+  $('finder').classList.toggle('masked',daylight);
+  $('camStatus').textContent=daylight?'تتبّع نهاري · لا تنظر إلى الشمس أو توجّه العدسة نحوها.':
+    (session.tracking?'تتبّع القمر':'ترائي الهلال')+' · موقع الهاتف الآن';
   const w=feed.clientWidth,h=feed.clientHeight;
   $('overlay').hidden=true;
   $('camData').textContent='القمر الآن · الاتجاه '+fmt(m.az)+'° · الارتفاع '+fmt(m.h)+'°';
@@ -553,7 +583,13 @@ function drawCamera(session){
     return;
   }
   const v=projectMoon(m,yaw+Number($('bias').value),b,g,w,h,+$('fov').value);
+  if(daylight&&nearSolarField(s,v,w,h,+$('fov').value)){
+    $('directions').textContent='التوجيه محجوب · أبعد الهاتف عن الشمس';
+    return;
+  }
+  $('finder').classList.remove('masked');
   $('camData').textContent+=' · العدسة '+angles(v.az,v.alt);
+  if(+$('bias').value) $('camData').textContent+=' · تصحيح الاتجاه '+$('bias').value+'°';
   $('overlay').hidden=false;
   $('level').style.top=v.horizon+'px';
   $('level').style.transform='rotate('+v.roll+'deg)';
@@ -562,16 +598,19 @@ function drawCamera(session){
     $('spot').style.left=v.x+'px';
     $('spot').style.top=v.y+'px';
     $('directions').textContent='';
-  } else $('directions').textContent=alignment(session.p,v.az,v.alt);
+  } else $('directions').textContent=movement(m,v.az,v.alt);
 }
-async function startCamera(){
+async function startCamera(tracking){
   if(cameraSession) return endCamera();
   if(!navigator.mediaDevices?.getUserMedia||!navigator.geolocation||!window.DeviceOrientationEvent)
     return endCamera('افتح الموقع عبر HTTPS في متصفح يدعم الكاميرا والموقع والحساسات.');
   stopSensors();
   $('field').open=false;
-  const session=cameraSession={};
-  $('camera').textContent='إلغاء الرصد';
+  const session=cameraSession={tracking};
+  const active=$(tracking?'track':'camera');
+  $(tracking?'camera':'track').disabled=true;
+  $('finder').classList.add('masked');
+  active.textContent='إلغاء الرصد';
   $('camStatus').textContent='بانتظار إذن الحركة…';
   session.sample=e=>{
     if(!Number.isFinite(e.beta)||!Number.isFinite(e.gamma)) return;
@@ -607,7 +646,7 @@ async function startCamera(){
     $('arPanel').hidden=false;
     await feed.play();
     if(session!==cameraSession) return;
-    $('camera').textContent='إغلاق الكاميرا';
+    active.textContent='إغلاق الكاميرا';
     $('camStatus').textContent='رصد مباشر · موقع الهاتف الآن';
     for(const name of eventsToRead) window.addEventListener(name,session.sample);
     session.started=performance.now();
@@ -617,7 +656,8 @@ async function startCamera(){
     if(cameraSession) $('finder').scrollIntoView({block:'center'});
   }catch{if(cameraSession===session) endCamera(failure);}
 }
-$('camera').onclick=startCamera;
+$('camera').onclick=()=>startCamera(false);
+$('track').onclick=()=>startCamera(true);
 $('closeCamera').onclick=()=>endCamera();
 for(const id of ['bias','fov']) $(id).oninput=()=>$(id+'Out').textContent=$(id).value+'°';
 window.addEventListener('pagehide',()=>endCamera());
