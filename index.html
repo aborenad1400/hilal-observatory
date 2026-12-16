@@ -13,26 +13,68 @@
 #camData{white-space:pre-line;font-variant-numeric:tabular-nums}
 #finder.masked #overlay{display:none}
 #finder.masked #directions{background:#602400ed}
-#finder{max-width:min(100%,var(--frameWidth,420px));isolation:isolate}
-@media(orientation:landscape){#arPanel:not([hidden]){display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px;align-items:center}#finder{grid-column:1;grid-row:1/5;width:100%}#arPanel>p,#camData,#arPanel>details,#closeCamera{grid-column:2;margin:0;font-size:13px}}#finder.masked #directions{bottom:40%}</style></head><body><header><div><h1>☾ مرصد الهلال</h1><small>المرصد الفلكي التفاعلي · الإصدار 1.1</small></div><small id="engine">محرك الحساب: Astronomy Engine 2.1.19 · دون إنترنت</small></header><main>
+body:has(#arPanel:not([hidden])){overflow:hidden}
+#arPanel{position:fixed;inset:0;z-index:1000;background:#031222;color:white;isolation:isolate;font-size:14px}
+#arPanel #finder{position:absolute;inset:0;max-width:none;width:100%;height:100%;margin:0;border-radius:0;z-index:-1}
+#feed{width:100%;height:100%;object-fit:cover}
+#overlay svg,#spot svg{background:none}
+#band{position:absolute;inset:0;width:100%;height:100%}
+#spot:after{display:none}
+#spot svg{width:100%;height:100%}
+#reticle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:64px;height:64px;filter:drop-shadow(0 1px 2px black);background:none}
+#hud,#dock{position:absolute;inset-inline:12px;display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+#hud{top:max(10px,env(safe-area-inset-top))}
+#dock{bottom:max(10px,env(safe-area-inset-bottom));align-items:end;flex-wrap:wrap}
+#info,#tuning,#arPanel button,#notice{background:#041422cd;border:1px solid #cce8ff44;border-radius:14px;color:white;padding:9px 12px;backdrop-filter:blur(8px)}
+#arPanel button{width:auto;min-height:44px;font-size:14px}
+#arPanel button:disabled{opacity:.55}
+#arPanel #calibrate{background:#8af2d9;color:#052131;font-weight:bold}
+#info{max-width:min(78%,385px);line-height:1.55}
+#quality{font-weight:bold}
+#camData{margin:4px 0;color:white;font-size:13px;line-height:1.55}
+#tuning{max-width:360px;max-height:56dvh;overflow:auto}
+#tuning summary{padding:3px 0}
+#notice{width:100%;font-size:13px;line-height:1.5}
+#directions:not(:empty){bottom:30%;max-width:80%}
+#finder.masked #directions{bottom:43%}
+#arPanel.calibrating #overlay,#arPanel.calibrating #directions{visibility:hidden}
+@media(max-height:560px){
+ #info{max-width:39%;padding:6px 9px;font-size:12px}
+ #camData{font-size:11px}
+ #dock{right:auto;width:38%;justify-content:flex-start;gap:4px}
+ #notice,#tuning,#arPanel button{font-size:12px;padding:5px 8px}
+ #directions:not(:empty){max-width:30%;bottom:12%}
+}
+</style></head><body><header><div><h1>☾ مرصد الهلال</h1><small>المرصد الفلكي التفاعلي · الإصدار 1.2</small></div><small id="engine">محرك الحساب: Astronomy Engine 2.1.19 · دون إنترنت</small></header><main>
 <section><h2>الموقع والتاريخ</h2><div class="fields"><div><label for="city">موقع الراصد</label><select id="city"><option value="current">موقعي الحالي</option><option selected value="18.30,42.73">خميس مشيط</option><option value="18.22,42.51">أبها</option><option value="18.54,42.05">محايل عسير</option><option value="19.12,41.92">المجاردة</option><option value="21.42,39.83">مكة المكرمة</option><option value="24.47,39.61">المدينة المنورة</option><option value="24.71,46.68">الرياض</option><option value="21.54,39.17">جدة</option><option value="26.42,50.09">الدمام</option><option value="27.62,38.55">تيماء</option><option value="25.92,45.39">سدير</option><optgroup label="ساحل تهامة ومراكز القنفذة"><option value="18.5336,41.3936">شاطئ سعيدة الصوالحة (الكورنيش)</option><option value="18.2172,41.5364">البرك</option><option value="18.0019,41.6791">القحمة</option><option value="18.7000,41.3333">حلي (القنفذة)</option><option value="18.9670,41.2500">القوز (القنفذة)</option></optgroup><option value="custom">إحداثيات يدوية</option></select><small id="sitecoords" dir="ltr" style="display:block;text-align:right"></small><small id="geoMsg" role="status"></small></div><div><label for="date">التاريخ الميلادي</label><input type="date" id="date" min="1901-01-01" max="2099-12-31"></div><div><label for="time">وقت الرصد (بتوقيت السعودية)</label><input type="time" id="time"><small id="timehint"></small></div><div><label for="mode">طريقة ضبط وقت الرصد</label><select id="mode"><option value="auto" selected>تلقائي — وقت غروب الشمس</option><option value="manual">يدوي — وقت أختاره</option></select></div><div><label for="zoom">نطاق السماء</label><select id="zoom"><option value="30">تكبير ±30°</option><option value="60" selected>الأفق الغربي ±60°</option><option value="180">السماء كاملة</option></select></div></div><div class="fields" id="custom" hidden style="margin-top:8px"><div><label for="lat">خط العرض</label><input id="lat" type="number" min="-60" max="60" step="any" value="18.3"></div><div><label for="lon">خط الطول (شرق موجب)</label><input id="lon" type="number" min="-180" max="180" step="any" value="42.73"></div></div><div class="buttons"><button id="now">الآن</button><button id="sunset" class="primary">العودة إلى الغروب التلقائي</button><button id="demo">مثال ترائي</button><button id="print">طباعة التقرير</button></div><h3>الرصد المباشر بالكاميرا</h3>
 <div class="buttons"><button class="primary" id="track">أين القمر الآن؟</button><button id="camera">ترائي الهلال بعد الغروب</button></div>
 <small>التتبّع متاح ليلًا ونهارًا في جميع الأطوار. أبقِ الهاتف ونظرك بعيدًا عن الشمس، ولا تعتمد على التنبيه لحماية العين.</small>
 <small id="camStatus" role="status"></small>
 <div id="arPanel" hidden>
-  <p>أمسك الهاتف بالطول أو العرض والشاشة نحوك. الدائرة تقديرية ولا تثبت الرؤية. لا تنظر إلى الشمس.</p>
   <div id="finder">
     <video id="feed" muted playsinline autoplay></video>
-    <div id="overlay" hidden><div id="level"></div><div id="spot" hidden></div></div>
+    <div id="overlay" hidden>
+      <div id="level"></div>
+      <svg id="band" aria-hidden="true"><path id="arc" fill="none" stroke-width="14" stroke-linecap="round" opacity=".48"/></svg>
+      <div id="spot" hidden><svg id="phaseIcon" viewBox="-18 -18 36 36" aria-label="طور القمر المتوقع"></svg></div>
+    </div>
+    <svg id="reticle" viewBox="-32 -32 64 64" aria-label="مركز العدسة"><path d="M-31 0H-21M21 0H31M0 -31V-21M0 21V31" stroke="white" stroke-width="2"/></svg>
     <span id="directions"></span>
   </div>
-  <div id="camData"></div>
-  <details><summary>معايرة الاتجاه ومجال الرؤية</summary>
+  <div id="hud">
+    <div id="info"><span id="quality"></span> · <span id="light"></span><div id="camData"></div></div>
+    <button id="closeCamera" aria-label="إغلاق الكاميرا">إغلاق ×</button>
+  </div>
+  <div id="dock">
+    <div id="notice"><span id="hint"></span> <span role="status" id="calResult"></span></div>
+    <button id="calibrate" disabled>معايرة بالقمر</button><button id="cancelCal" hidden>إلغاء</button>
+    <details id="tuning"><summary>ضبط العدسة</summary>
+    <button id="resetBias">تصفير التصحيح</button>
     <small>قارن اتجاه العدسة بمعلم معروف الاتجاه وأضف الفرق. اضبط عرض المشهد حسب زاوية العدسة في الوضع الطولي.</small>
     <label>تصحيح الاتجاه <output id="biasOut">0°</output><input type="range" dir="ltr" id="bias" step="0.1" min="-45" max="45" value="0"></label>
     <label>مجال الرؤية على الضلع الأقصر <output id="fovOut">48°</output><input type="range" dir="ltr" id="fov" min="25" max="100" value="48"></label>
   </details>
-  <button id="closeCamera">إغلاق الكاميرا</button>
+  </div>
 </div>
 <small>يتطلب الرصد بالكاميرا إذن الموقع والحركة والكاميرا الخلفية. يستخدم موقعك الحالي ووقت الجهاز، ولا يسجّل الصور أو يرفعها.</small>
 <details id="field">
@@ -522,7 +564,7 @@ function projectMoon(m,yaw,b,g,w,h,fov,rotation=0){
   // Closest point of the horizon to the centre, including vertical horizons.
   const nx=-cos(b)*sin(g)*c-sin(b)*r, ny=cos(b)*sin(g)*r-sin(b)*c;
   const scale=f*cos(b)*cos(g)/Math.max(1e-10,nx*nx+ny*ny);
-  return {x,y,az,alt,inside:depth>0&&x>=0&&x<=w&&y>=0&&y<=h,
+  return {x,y,az,alt,depth,inside:depth>0&&x>=0&&x<=w&&y>=0&&y<=h,
     hx:w/2+scale*nx,hy:h/2+scale*ny,roll:atan(nx,-ny)};
 }
 function screenRotation(){
@@ -571,6 +613,9 @@ function endCamera(message=''){
     for(const name of eventsToRead) window.removeEventListener(name,session.sample);
     session.stream?.getTracks().forEach(track=>track.stop());
   }
+  resetCalibration();
+  $('tuning').open=false;
+  $('calResult').textContent='';
   feed.srcObject=null;
   $('arPanel').hidden=$('overlay').hidden=true;
   $('camera').textContent='ترائي الهلال بعد الغروب';
@@ -579,6 +624,82 @@ function endCamera(message=''){
   $('finder').classList.add('masked');
   $('camStatus').textContent=message;
   $('directions').textContent=$('camData').textContent='';
+}
+function compassQuality(a){
+  if(!Number.isFinite(a)||a<0) return ['غير معروفة','#d7deeb'];
+  if(a<=5) return ['جيدة','#78f5ce'];
+  if(a<10) return ['متوسطة','#ffcf7c'];
+  return ['ضعيفة','#ff9c98'];
+}
+function showQuality(a){
+  const [text,color]=compassQuality(a);
+  $('quality').style.color=color;
+  $('quality').textContent='● البوصلة '+text;
+}
+function resetCalibration(){
+  $('arPanel').classList.remove('calibrating');
+  $('calibrate').textContent='معايرة بالقمر';
+  $('cancelCal').hidden=true;
+}
+function setBias(degrees){
+  $('bias').value=degrees.toFixed(1);
+  $('bias').oninput();
+}
+$('cancelCal').onclick=resetCalibration;
+$('resetBias').onclick=()=>{
+  resetCalibration();
+  setBias(0);
+  $('calResult').textContent='تم تصفير تصحيح الاتجاه';
+};
+$('calibrate').onclick=()=>{
+  const session=cameraSession;
+  if(!session?.ready) return;
+  drawCamera(session);
+  if(!cameraSession||$('calibrate').disabled) return;
+  if(!$('arPanel').classList.contains('calibrating')){
+    $('arPanel').classList.add('calibrating');
+    $('tuning').open=false;
+    $('calibrate').textContent='القمر في المركز';
+    $('cancelCal').hidden=false;
+    $('calResult').textContent='';
+    return;
+  }
+  const {m}=session.p;
+  const {yaw,b,g}=session.raw;
+  const axis=norm(yaw+atan(-sin(g),sin(b)*cos(g)));
+  const correction=sg(m.az-axis);
+  if(Math.abs(correction)>45||Math.abs(m.h-asin(-cos(b)*cos(g)))>3){
+    $('calResult').textContent='تحقق من تمركز القمر وثبات الهاتف.';
+    return;
+  }
+  setBias(correction);
+  resetCalibration();
+  session.pose=null;
+  $('calResult').textContent='تم تصحيح السمت بمقدار '+fmt(correction)+'°';
+};
+function drawBand(session,project){
+  const a=session.accuracy;
+  const path=$('arc');
+  path.setAttribute('d','');
+  if(!Number.isFinite(a)||a<=0||a>180) return;
+  let d='',pen='M';
+  for(let i=-24;i<=24;i++){
+    const point=project({...session.p.m,az:session.p.m.az+a*i/24});
+    if(!(point.depth>0.05)){pen='M';continue;}
+    d+=pen+point.x.toFixed(1)+' '+point.y.toFixed(1)+' ';
+    pen='L';
+  }
+  path.setAttribute('stroke',compassQuality(a)[1]);
+  path.setAttribute('d',d);
+}
+function smoothPose(session,b,g,yaw,now){
+  const prev=session.pose,rotation=screenRotation();
+  const mix=prev&&rotation===prev.rotation&&now-prev.time<250&&
+    Math.max(Math.abs(sg(yaw-prev.yaw)),Math.abs(b-prev.b),Math.abs(g-prev.g))<6
+    ?1-Math.exp(-(now-prev.time)/75):1;
+  const blend=(x,y)=>mix===1?x:y+mix*sg(x-y);
+  session.pose={b:blend(b,prev?.b),g:blend(g,prev?.g),yaw:blend(yaw,prev?.yaw),rotation,time:now};
+  return session.pose;
 }
 function drawCamera(session){
   if(!session||session!==cameraSession||!session.site) return;
@@ -595,6 +716,7 @@ function drawCamera(session){
     return endCamera('التوجيه متوقف لقرب القمر من الشمس. لا تنظر إلى الشمس.');
   if(!session.ready) return;
   const {sampleTime,b,g,yaw}=session;
+  $('light').textContent='الإضاءة '+fmt(session.p.ill*100)+'٪';
   const w=feed.clientWidth,h=feed.clientHeight;
   if(!w||!h) return;
   const status=daylight?'تتبّع نهاري · لا تنظر إلى الشمس أو توجّه العدسة نحوها.':
@@ -602,12 +724,30 @@ function drawCamera(session){
   if($('camStatus').textContent!==status) $('camStatus').textContent=status;
   if(!sampleTime||performance.now()-sampleTime>2000){
     $('overlay').hidden=true;
+    resetCalibration();
+    $('calibrate').disabled=true;
+    $('hint').textContent='انتظر قراءة صالحة. لا تنظر إلى الشمس.';
+    showQuality(null);
     cameraReadings(session,null);
     $('directions').textContent='التوجيه متوقف · بانتظار البوصلة والميل';
     return;
   }
-  const v=projectMoon(m,yaw+Number($('bias').value),b,g,w,h,+$('fov').value,screenRotation());
-  const blocked=daylight&&nearSolarField(s,v,w,h,+$('fov').value);
+  // Account for the symmetric crop applied by object-fit: cover.
+  const vw=feed.videoWidth||w,vh=feed.videoHeight||h;
+  const scale=Math.max(w/vw,h/vh);
+  const fov=2*atan(Math.min(w,h)*Math.tan(+$('fov').value*R/2),Math.min(vw,vh)*scale);
+  const rot=screenRotation(), bias=+$('bias').value;
+  const project=body=>projectMoon(body,yaw+bias,b,g,w,h,fov,rot);
+  const v=project(m);
+  const raw=session.raw;
+  const instant=projectMoon(m,raw.yaw+bias,raw.b,raw.g,w,h,fov,rot);
+  const blocked=daylight&&(nearSolarField(s,v,w,h,fov)||nearSolarField(s,instant,w,h,fov));
+  showQuality(session.accuracy);
+  $('calibrate').disabled=daylight||blocked||Math.abs(m.h)>85;
+  if($('calibrate').disabled) resetCalibration();
+  $('hint').textContent=daylight?'لا تنظر إلى الشمس. المعايرة بعد الغروب فقط.':
+    $('arPanel').classList.contains('calibrating')?'ضع القمر الحقيقي المرئي وسط العلامة وثبّت الهاتف ثم أكّد.':
+    'القمر المرسوم مكبّر. الشريط يبيّن هامش السمت عند توفره.';
   $('finder').classList.toggle('masked',blocked);
   cameraReadings(session,blocked?null:v);
   $('overlay').hidden=blocked;
@@ -620,8 +760,19 @@ function drawCamera(session){
   $('level').style.left=v.hx+'px';
   $('level').style.top=v.hy+'px';
   $('level').style.transform='translateX(-50%) rotate('+v.roll+'deg)';
+  drawBand(session,project);
   $('spot').hidden=!v.inside;
   if(v.inside){
+    const tilt=limbAngle(session.p)*R;
+    const tangent=project({az:m.az+0.001*Math.cos(tilt)/Math.max(0.001,cos(m.h)),h:m.h-0.001*Math.sin(tilt)});
+    const rotation=atan(tangent.y-v.y,tangent.x-v.x);
+    if(session.iconTime!==session.time){
+      const thin=session.p.ill>0.003&&session.p.ill<0.08;
+      $('phaseIcon').innerHTML=moon(0,0,15,session.p.ill)+(thin?
+        '<path d="M0 -15 A15 15 0 0 1 0 15" fill="none" stroke="#fff1cc" stroke-width="1.8"/>':'');
+      session.iconTime=session.time;
+    }
+    $('phaseIcon').style.transform='rotate('+rotation+'deg)';
     $('spot').style.left=v.x+'px';
     $('spot').style.top=v.y+'px';
     $('directions').textContent='';
@@ -646,7 +797,9 @@ async function startCamera(tracking){
     const b=e.beta,g=e.gamma;
     // Safari reports a compass bearing, while absolute alpha rotates the device frame.
     const yaw=ios?e.webkitCompassHeading-atan(-sin(g),sin(b)*cos(g)):-e.alpha;
-    Object.assign(session,{b,g,yaw,accuracy:e.webkitCompassAccuracy,sampleTime:performance.now()});
+    const sampleTime=performance.now();
+    session.raw={b,g,yaw};
+    Object.assign(session,smoothPose(session,b,g,yaw,sampleTime),{accuracy:e.webkitCompassAccuracy,sampleTime});
   };
   let failure='تعذر الحصول على إذن الحركة والاتجاه.';
   try{
@@ -686,8 +839,7 @@ async function startCamera(tracking){
 }
 function sizeFinder(){
   if(!cameraSession||!feed.videoHeight) return;
-  const width=window.innerHeight*0.82*feed.videoWidth/feed.videoHeight;
-  $('finder').style.setProperty('--frameWidth',width+'px');
+  cameraSession.pose=null;
   if(cameraSession.ready) drawCamera(cameraSession);
 }
 feed.addEventListener('resize',sizeFinder);
