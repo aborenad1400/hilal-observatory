@@ -64,7 +64,7 @@ body:has(#arPanel:not([hidden])){overflow:hidden}
  #arPanel.calibrating #lensWarning{display:none}
  #arPanel.calibrating button{min-height:44px}
 }
-</style></head><body><header><div><h1>☾ مرصد الهلال</h1><small>المرصد الفلكي التفاعلي · الإصدار 1.5</small></div><small id="engine">محرك الحساب: Astronomy Engine 2.1.19 · دون إنترنت</small></header><main>
+</style></head><body><header><div><h1>☾ مرصد الهلال</h1><small>المرصد الفلكي التفاعلي · الإصدار 1.6</small></div><small id="engine">محرك الحساب: Astronomy Engine 2.1.19 · دون إنترنت</small></header><main>
 <section><h2>الموقع والتاريخ</h2><div class="fields"><div><label for="city">موقع الراصد</label><select id="city"><option value="current">موقعي الحالي</option><option selected value="18.30,42.73">خميس مشيط</option><option value="18.22,42.51">أبها</option><option value="18.54,42.05">محايل عسير</option><option value="19.12,41.92">المجاردة</option><option value="21.42,39.83">مكة المكرمة</option><option value="24.47,39.61">المدينة المنورة</option><option value="24.71,46.68">الرياض</option><option value="21.54,39.17">جدة</option><option value="26.42,50.09">الدمام</option><option value="27.62,38.55">تيماء</option><option value="25.92,45.39">سدير</option><optgroup label="ساحل تهامة ومراكز القنفذة"><option value="18.5336,41.3936">شاطئ سعيدة الصوالحة (الكورنيش)</option><option value="18.2172,41.5364">البرك</option><option value="18.0019,41.6791">القحمة</option><option value="18.7000,41.3333">حلي (القنفذة)</option><option value="18.9670,41.2500">القوز (القنفذة)</option></optgroup><option value="custom">إحداثيات يدوية</option></select><small id="sitecoords" dir="ltr" style="display:block;text-align:right"></small><small id="geoMsg" role="status"></small></div><div><label for="date">التاريخ الميلادي</label><input type="date" id="date" min="1901-01-01" max="2099-12-31"></div><div><label for="time">وقت الرصد (بتوقيت السعودية)</label><input type="time" id="time"><small id="timehint"></small></div><div><label for="mode">طريقة ضبط وقت الرصد</label><select id="mode"><option value="auto" selected>تلقائي — وقت غروب الشمس</option><option value="manual">يدوي — وقت أختاره</option></select></div><div><label for="zoom">نطاق السماء</label><select id="zoom"><option value="30">تكبير ±30°</option><option value="60" selected>الأفق الغربي ±60°</option><option value="180">السماء كاملة</option></select></div></div><div class="fields" id="custom" hidden style="margin-top:8px"><div><label for="lat">خط العرض</label><input id="lat" type="number" min="-60" max="60" step="any" value="18.3"></div><div><label for="lon">خط الطول (شرق موجب)</label><input id="lon" type="number" min="-180" max="180" step="any" value="42.73"></div></div><div class="buttons"><button id="now">الآن</button><button id="sunset" class="primary">العودة إلى الغروب التلقائي</button><button id="demo">مثال ترائي</button><button id="print">طباعة التقرير</button></div><h3>الرصد المباشر بالكاميرا</h3>
 <div class="buttons"><button class="primary" id="track">أين القمر الآن؟</button><button id="camera">ترائي الهلال بعد الغروب</button></div>
 <small>التتبّع متاح ليلًا ونهارًا في جميع الأطوار. أبقِ الهاتف ونظرك بعيدًا عن الشمس، ولا تعتمد على التنبيه لحماية العين.</small>
@@ -683,7 +683,9 @@ function cameraReadings(session,v){
     lines.push(`العدسة · السمت ${fmt(v.az)}° · الارتفاع ${fmt(v.alt)}°`,
       `فرق السمت · ${offset(dx,'يمين','يسار')} · فرق الارتفاع · ${offset(dy,'أعلى','أسفل')}`,
       `البعد عن مركز الصورة ${fmt(skyDistance(m,{az:v.az,h:v.alt}))}°`);
-    if(+$('bias').value) lines.push('تصحيح الاتجاه '+$('bias').value+'°');
+    const source=borrowedFrom===null?(adjustedAt===null?'دون معايرة':'معايرة مستقلة'):
+      (borrowedFrom===0?'تقدير من الطول':'تقدير من العرض');
+    lines.push((orientationKey?'عرض':'طول')+' · '+source+' · '+$('bias').value+'°');
   }
   const accuracy=session.accuracy;
   lines.push('دقة الموقع '+(Number.isFinite(session.radius)?'±'+Math.ceil(session.radius)+' م':'غير متاحة')+
@@ -765,7 +767,29 @@ let adjustedAt=null, storageError=false;
 // Keep the legacy portrait record and optional independent landscape corrections.
 let orientationKey=0, quarterTurn=0;
 const profiles={};
+let borrowedFrom=null;
+const cleared=new Set();
+function applyProfile(key){
+  // Never propagate a screen-axis rotation or persist a borrowed correction.
+  borrowedFrom=null;
+  let profile=profiles[key];
+  if(profile?.adjustedAt==null&&!cleared.has(key)){
+    const now=Date.now();
+    const source=[0,90,270].filter(k=>{
+      const stamp=profiles[k]?.adjustedAt;
+      return k!==key&&stamp!=null&&stamp<=now&&now-stamp<30*D;
+    }).sort((a,b)=>profiles[b].adjustedAt-profiles[a].adjustedAt)[0];
+    if(source!==undefined){
+      borrowedFrom=source;
+      profile={...profiles[source],quarterTurn:0};
+    }
+  }
+  $('bias').value=profile?.bias??0;
+  adjustedAt=profile?.adjustedAt??null;
+  quarterTurn=profile?.quarterTurn??0;
+}
 function rememberOrientation(){
+  if(borrowedFrom!==null) return;
   profiles[orientationKey]={bias:+$('bias').value,adjustedAt,quarterTurn};
 }
 function syncOrientation(){
@@ -774,10 +798,8 @@ function syncOrientation(){
   if(key===orientationKey) return;
   rememberOrientation();
   orientationKey=key;
-  const profile=profiles[key]??{bias:0,adjustedAt:null,quarterTurn:0};
-  $('bias').value=profile.bias;
-  adjustedAt=profile.adjustedAt;
-  quarterTurn=profile.quarterTurn;
+  applyProfile(key);
+  if(cameraSession) cameraSession.pose=null;
   resetCalibration();
   $('calResult').textContent='';
   displayLens(key?'ضبط العرض '+key+'°':'ضبط الطول');
@@ -791,6 +813,7 @@ function displayLens(message){
 }
 function lensWarning(accuracy){
   const alerts=[];
+  if(borrowedFrom!==null) alerts.push('تصحيح مؤقت. عاير هذا الوضع عند رؤية القمر.');
   if(storageError) alerts.push('تعذّر الحفظ. التغييرات لهذه الجلسة فقط.');
   if(adjustedAt!==null && (Date.now()-adjustedAt>=30*D||Date.now()<adjustedAt))
     alerts.push('راجع تاريخ المعايرة وأعد ضبط الاتجاه عند الحاجة.');
@@ -807,6 +830,7 @@ function saveLens(){
   for(const key of [90,270]){
     if(profiles[key]?.adjustedAt!=null) record[key]=profiles[key];
   }
+  if(cleared.size) record.cleared=[...cleared];
   const defaults=record.adjustedAt===null&&fov===48&&!record[90]&&!record[270];
   try{
     if(defaults) localStorage.removeItem(lensKey);
@@ -836,6 +860,8 @@ function restoreLens(){
          [-90,0,90].includes(entry.quarterTurn)&&Number.isSafeInteger(entry.adjustedAt)&&
          entry.adjustedAt>0&&entry.adjustedAt<8640000000000000) profiles[key]=entry;
     }
+    if(Array.isArray(data.cleared)) for(const key of data.cleared)
+      if([0,90,270].includes(key)) cleared.add(key);
     $('bias').value=data.bias;
     $('fov').value=data.fov;
     adjustedAt=data.adjustedAt;
@@ -845,11 +871,14 @@ function restoreLens(){
 function setBias(degrees,stamp=Date.now()){
   $('bias').value=degrees.toFixed(1);
   if(stamp===null) quarterTurn=0;
+  borrowedFrom=null;
+  if(stamp!==null) cleared.delete(orientationKey);
   adjustedAt=stamp;
   saveLens();
 }
 $('resetLens').onclick=()=>{
   resetCalibration();
+  cleared.clear();
   for(const key of Object.keys(profiles)) delete profiles[key];
   profiles[0]={bias:0,adjustedAt:null,quarterTurn:0};
   $('fov').value='48';
@@ -858,6 +887,7 @@ $('resetLens').onclick=()=>{
 };
 $('cancelCal').onclick=resetCalibration;
 $('resetBias').onclick=()=>{
+  cleared.add(orientationKey);
   resetCalibration();
   setBias(0,null);
   $('calResult').textContent='تم تصفير تصحيح الاتجاه';
@@ -1077,12 +1107,19 @@ $('closeCamera').onclick=()=>endCamera();
 for(const id of ['bias','fov']){
   $(id).autocomplete='off';
   $(id).oninput=()=>{
-    if(id==='bias') adjustedAt=Date.now();
+    if(id==='bias'){
+      borrowedFrom=null;
+      cleared.delete(orientationKey);
+      adjustedAt=Date.now();
+    }
     $('calResult').textContent='';
     saveLens();
   };
 }
 restoreLens();
+rememberOrientation();
+applyProfile(0);
+if(borrowedFrom!==null) displayLens('تصحيح مؤقت من العرض');
 syncOrientation();
 window.addEventListener('pagehide',()=>endCamera());
 document.addEventListener('visibilitychange',()=>{if(document.hidden) endCamera();});
