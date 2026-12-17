@@ -72,10 +72,17 @@ body:has(#arPanel:not([hidden])){overflow:hidden}
 #finder.ringOnly #phaseIcon{display:none}
 #finder.ringOnly #band{mask-image:radial-gradient(circle at var(--mx,-50px) var(--my,-50px),transparent 20px,black 22px)}
 #spot{background:transparent}
-</style></head><body><header><div><h1>☾ مرصد الهلال</h1><small>المرصد الفلكي التفاعلي · الإصدار 1.8</small></div><small id="engine">محرك الحساب: Astronomy Engine 2.1.19 · دون إنترنت</small></header><main>
+#arPanel.practice #spot{border:3px dashed #ffda84}
+#arPanel.practice :is(#phaseIcon,#band,#drawing,#calibrate,#lensWarning){display:none}
+#toolsHome #tuning{max-height:none;max-width:none;margin:10px 0}
+#toolsHome summary,#riseInfo,#practiceInfo{color:#ffda84}
+#toolsHome button:disabled{opacity:.65}
+#dock #riseInfo{display:none}
+</style></head><body><header><div><h1>☾ مرصد الهلال</h1><small>المرصد الفلكي التفاعلي · الإصدار 1.9</small></div><small id="engine">محرك الحساب: Astronomy Engine 2.1.19 · دون إنترنت</small></header><main>
 <section><h2>الموقع والتاريخ</h2><div class="fields"><div><label for="city">موقع الراصد</label><select id="city"><option value="current">موقعي الحالي</option><option selected value="18.30,42.73">خميس مشيط</option><option value="18.22,42.51">أبها</option><option value="18.54,42.05">محايل عسير</option><option value="19.12,41.92">المجاردة</option><option value="21.42,39.83">مكة المكرمة</option><option value="24.47,39.61">المدينة المنورة</option><option value="24.71,46.68">الرياض</option><option value="21.54,39.17">جدة</option><option value="26.42,50.09">الدمام</option><option value="27.62,38.55">تيماء</option><option value="25.92,45.39">سدير</option><optgroup label="ساحل تهامة ومراكز القنفذة"><option value="18.5336,41.3936">شاطئ سعيدة الصوالحة (الكورنيش)</option><option value="18.2172,41.5364">البرك</option><option value="18.0019,41.6791">القحمة</option><option value="18.7000,41.3333">حلي (القنفذة)</option><option value="18.9670,41.2500">القوز (القنفذة)</option></optgroup><option value="custom">إحداثيات يدوية</option></select><small id="sitecoords" dir="ltr" style="display:block;text-align:right"></small><small id="geoMsg" role="status"></small></div><div><label for="date">التاريخ الميلادي</label><input type="date" id="date" min="1901-01-01" max="2099-12-31"></div><div><label for="time">وقت الرصد (بتوقيت السعودية)</label><input type="time" id="time"><small id="timehint"></small></div><div><label for="mode">طريقة ضبط وقت الرصد</label><select id="mode"><option value="auto" selected>تلقائي — وقت غروب الشمس</option><option value="manual">يدوي — وقت أختاره</option></select></div><div><label for="zoom">نطاق السماء</label><select id="zoom"><option value="30">تكبير ±30°</option><option value="60" selected>الأفق الغربي ±60°</option><option value="180">السماء كاملة</option></select></div></div><div class="fields" id="custom" hidden style="margin-top:8px"><div><label for="lat">خط العرض</label><input id="lat" type="number" min="-60" max="60" step="any" value="18.3"></div><div><label for="lon">خط الطول (شرق موجب)</label><input id="lon" type="number" min="-180" max="180" step="any" value="42.73"></div></div><div class="buttons"><button id="now">الآن</button><button id="sunset" class="primary">العودة إلى الغروب التلقائي</button><button id="demo">مثال ترائي</button><button id="print">طباعة التقرير</button></div><h3>الرصد المباشر بالكاميرا</h3>
 <div class="buttons"><button class="primary" id="track">أين القمر الآن؟</button><button id="camera">ترائي الهلال بعد الغروب</button></div>
 <small>التتبّع متاح ليلًا ونهارًا في جميع الأطوار. أبقِ الهاتف ونظرك بعيدًا عن الشمس، ولا تعتمد على التنبيه لحماية العين.</small>
+<div id="toolsHome"></div>
 <small id="camStatus" role="status"></small>
 <div id="arPanel" hidden>
   <div id="finder" class="ringOnly">
@@ -93,11 +100,12 @@ body:has(#arPanel:not([hidden])){overflow:hidden}
     <button id="closeCamera" aria-label="إغلاق الكاميرا">إغلاق ×</button>
   </div>
   <div id="dock">
-    <div id="notice"><span id="hint"></span> <span role="status" id="calResult"></span> <span id="lensWarning" style="color:#ffcf7c"></span></div>
+    <div id="notice"><span id="practiceInfo"></span> <span id="hint"></span> <span role="status" id="calResult"></span> <span id="lensWarning" style="color:#ffcf7c"></span></div>
     <button id="drawing" aria-pressed="false">إظهار الرسم</button>
     <button id="calibrate" disabled>معايرة بالقمر</button><button id="cancelCal" hidden>إلغاء</button>
     <button id="abortPick" hidden>إلغاء التحديد</button>
     <details id="tuning"><summary>أدوات الرصد</summary>
+    <p id="riseInfo"></p>
     <button id="mount">رصد بالحامل</button>
     <button id="checkMoon">اختبار الدقة</button>
     <small id="mountHelp">بعد الغروب فقط. اضبط مجال العدسة أولًا. للحامل تحتاج أفقًا مستويًا وموضع غروب معلومًا. اختبر بقمر واضح دون معايرته مسبقًا به. تُحفظ آخر ١٠٠ نتيجة محليًا لكل وضع واتجاه.</small>
@@ -713,13 +721,30 @@ function cameraReadings(session,v){
   const text=lines.join('\n');
   if($('camData').textContent!==text) $('camData').textContent=text;
 }
-function nextRiseMessage(now,site){
+function nextRiseMessage(now,site,below=true){
   const rise=engine.SearchRiseSet('Moon',new engine.Observer(...site,0),1,new Date(now),3);
-  const message='مركز القمر عند الأفق أو تحته الآن. ';
+  const message=below?'مركز القمر عند الأفق أو تحته الآن. ':'';
   if(!rise) return message+'لا يوجد طلوع محسوب خلال ثلاثة أيام.';
   const at=rise.date.getTime();
   return message+'الطلوع القادم '+dateStr(at)+' الساعة '+timeStr(at)+' بتوقيت السعودية.';
 }
+function homeTools(){
+  $('toolsHome').append($('tuning'));
+  $('mount').disabled=$('checkMoon').disabled=true;
+  $('mountHelp').textContent='يمكنك ضبط العدسة هنا. افتح الكاميرا بعد الغروب للتدرّب بالحامل وضبط الأفق. اختبار الدقة والمعايرة بالقمر يتطلبان رؤية القمر فوق الأفق.';
+}
+const cameraHelp=$('mountHelp').textContent;
+homeTools();
+let riseKey='';
+function refreshRise(){
+  if(!$('toolsHome').contains($('tuning'))||!$('tuning').open) return;
+  const site=loc(),now=Date.now(),key=site.join()+'/'+Math.floor(now/60000);
+  if(key===riseKey)return;
+  riseKey=key;
+  $('riseInfo').textContent='الموقع المختار الآن · '+nextRiseMessage(now,site,pos(now,...site).m.h<=0);
+}
+$('tuning').addEventListener('toggle',()=>{syncOrientation();refreshRise()});
+setInterval(refreshRise,30000);
 function skyDistance(a,b){
   const v=sin(a.h)*sin(b.h)+cos(a.h)*cos(b.h)*cos(a.az-b.az);
   return Math.acos(Math.max(-1,Math.min(1,v)))/R;
@@ -735,6 +760,7 @@ function endCamera(message=''){
   const session=cameraSession;
   cameraSession=null;
   fieldMode();
+  homeTools();
   if(session){
     clearInterval(session.timer);
     for(const name of eventsToRead) window.removeEventListener(name,session.sample);
@@ -1099,11 +1125,21 @@ function drawCamera(session){
   const {s,m}=session.p;
   const daylight=!(s.h < -1);
   if(daylight&&!session.tracking) return endCamera('لترائي الهلال انتظر حتى تغرب الشمس تمامًا في موقعك.');
-  if(!(m.h>0)) return endCamera(nextRiseMessage(now,session.site));
+  if(!Number.isFinite(m.h)) return endCamera('تعذّر حساب ارتفاع القمر.');
+  const below=m.h<=0;
+  if(daylight&&below) return endCamera(nextRiseMessage(now,session.site));
   if(daylight&&!(session.p.elong>60))
     return endCamera('التوجيه متوقف لقرب القمر من الشمس. لا تنظر إلى الشمس.');
   if(!session.ready) return;
   syncOrientation();
+  if(below&&session.mode==='test') fieldMode();
+  if(below!==session.below||below&&now>=session.refreshAt){
+    session.below=below;
+    session.refreshAt=now+60000;
+    $('arPanel').classList.toggle('practice',below);
+    $('practiceInfo').textContent=below?'تدريب فقط · '+nextRiseMessage(now,session.site)+' ':'';
+    if(below) resetCalibration();
+  }
   if(session.batch&&performance.now()-session.batch.started>4000){
     session.batch=null;
     $('calResult').textContent='لم تكتمل القراءات. تحقّق من الحساسات وأعد التأكيد.';
@@ -1154,8 +1190,8 @@ function drawCamera(session){
   const raw=session.raw;
   const blocked=daylight&&(nearSolarField(s,v,w,h,fov)||nearSolarField(s,projectMoon(m,raw.yaw+bias,raw.b,raw.g,w,h,fov,rot),w,h,fov));
   showQuality(session.accuracy);
-  $('checkMoon').disabled=daylight;
-  $('calibrate').disabled=!!fixed||daylight||blocked||Math.abs(m.h)>85;
+  $('checkMoon').disabled=daylight||below;
+  $('calibrate').disabled=below||!!fixed||daylight||blocked||Math.abs(m.h)>85;
   if($('calibrate').disabled) resetCalibration();
   if(session.mode==='test'){
     $('hint').textContent='المس مركز القمر الحقيقي المرئي لقياس الخطأ دون تغيير المعايرة. إن لم تره فألغِ الاختبار.';
@@ -1182,9 +1218,18 @@ function drawCamera(session){
     $('quality').style.color='#8af2d9';
     $('camData').textContent='القمر · السمت '+fmt(m.az,2)+'° · الارتفاع '+fmt(m.h,2)+'°';
     $('hint').textContent='تقدير من الأفق ونقطة الغروب. أبقِ الهاتف ثابتًا.';
-  }else drawBand(session,project);
+  }else if(!below) drawBand(session,project);
+  if(below) $('hint').textContent='الدائرة المتقطعة موضع حسابي غير مرئي تحت الأفق.';
   $('spot').hidden=!v.inside;
   if(!v.inside) $('band').style.setProperty('--mx','-50px');
+  if(below){
+    $('directions').textContent=v.inside?'':'الموضع المحسوب خارج الإطار';
+    if(v.inside){
+      $('spot').style.left=v.x+'px';
+      $('spot').style.top=v.y+'px';
+    }
+    return;
+  }
   if(v.inside){
     const tilt=limbAngle(session.p)*R;
     const tangent=project({az:m.az+0.001*Math.cos(tilt)/Math.max(0.001,cos(m.h)),h:m.h-0.001*Math.sin(tilt)});
@@ -1250,6 +1295,9 @@ async function startCamera(tracking){
     session.stream=stream;
     stream.getVideoTracks()[0].onended=()=>{if(session===cameraSession) endCamera('توقفت الكاميرا.');};
     feed.srcObject=stream;
+    $('tuning').open=false;
+    $('dock').append($('tuning'));
+    $('mountHelp').textContent=cameraHelp;
     $('arPanel').hidden=false;
     await feed.play();
     if(session!==cameraSession) return;
@@ -1346,7 +1394,7 @@ sensorButton.onclick=async()=>{
 };
 $('field').ontoggle=()=>{ if(!$('field').open) stopSensors(); };
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) stopSensors(); });
-function render(){try{let [lat,lon]=loc();$('sitecoords').textContent=lat.toFixed(4)+'°, '+lon.toFixed(4)+'°';if(!start||t<start||t>=end)conjunctions(t);let p=pos(t,lat,lon),st=events(t,lat,lon),age=(t-start)/H,lag=(st.ms-st.ss)/60000,delta=sg(p.m.az-p.s.az),ph=p.phase;let phaseName=Math.min(ph,360-ph)<2?'المحاق':Math.abs(ph-90)<3?'التربيع الأول':Math.abs(ph-180)<3?'البدر':Math.abs(ph-270)<3?'التربيع الأخير':ph<90?'هلال متزايد':ph<180?'أحدب متزايد':ph<270?'أحدب متناقص':'هلال متناقص';$('date').value=dateStr(t);$('time').value=timeStr(t);let n=new Date(t+TZ);$('clock').value=n.getUTCHours()*60+n.getUTCMinutes();$('clocklabel').textContent=timeStr(t);$('cycle').max=(end-start)/D;$('cycle').value=(t-start)/D;$('cyclelabel').textContent=fmt(age/24,2)+' يوم';try{$('hijri').textContent=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{dateStyle:'full',timeZone:'Asia/Riyadh'}).format(new Date(t))+' — تقويم أم القرى'}catch(e){$('hijri').textContent='التاريخ الهجري غير مدعوم في المتصفح'}let metrics=[['ارتفاع القمر',fmt(p.m.h)+'°',p.m.h>0?'≈ '+fmt(p.m.h/10)+' قبضة فوق الأفق':'تحت الأفق'],['اتجاه القمر',fmt(p.m.az)+'°',dir(p.m.az)],['الاستطالة',fmt(p.elong)+'°','الفاصل الزاوي بين الشمس والقمر'],['فرق الاتجاه',fmt(Math.abs(delta))+'°',delta>=0?'يمين الشمس عند مواجهتها':'يسار الشمس عند مواجهتها'],['إضاءة القمر',fmt(p.ill*100)+'%',phaseName],['عمر القمر',Math.floor(age/24)+' ي '+Math.floor(age%24)+' س','من الاقتران السابق'],['فرق الغروبين',Number.isFinite(lag)?(lag<0?'−':'+')+duration(Math.abs(lag)):'غير متاح',st.upAtSunset===true?'القمر يغرب بعد الشمس':st.upAtSunset===false?'آخر غروب للقمر قبل الشمس':'غير متاح']];timing(t,st);$('metrics').innerHTML=metrics.map(([a,b,c])=>`<div class="metric"><small>${a}</small><b>${b}</b><small>${c}</small></div>`).join('');$('conj').textContent='الاقتران السابق: '+dateStr(start)+' '+timeStr(start)+' | التالي: '+dateStr(end)+' '+timeStr(end);$('guide').textContent=p.m.h<=0?'مركز القمر عند الأفق أو تحته في هذا الوقت؛ لا تبحث عنه فوق الأفق.':'اتجه نحو '+dir(p.m.az)+' عند '+fmt(p.m.az)+'°، ثم ارفع نظرك '+fmt(p.m.h)+'° فوق الأفق (نحو '+fmt(p.m.h/10)+' قبضة).'+(p.s.h>-.833?' الشمس لم تغرب تمامًا؛ تجنب الرصد البصري باتجاهها.':' وجود القمر فوق الأفق لا يضمن رؤيته.');$('target').textContent=angles(p.m.az,p.m.h);sky(p,st);$('compassPanel').hidden=!$('showCompass').checked;if($('showCompass').checked)compass(p);orbit(p);$('error').textContent=''}catch(e){stop();$('error').textContent='تعذر الحساب: '+e.message}}
+function render(){try{refreshRise();let [lat,lon]=loc();$('sitecoords').textContent=lat.toFixed(4)+'°, '+lon.toFixed(4)+'°';if(!start||t<start||t>=end)conjunctions(t);let p=pos(t,lat,lon),st=events(t,lat,lon),age=(t-start)/H,lag=(st.ms-st.ss)/60000,delta=sg(p.m.az-p.s.az),ph=p.phase;let phaseName=Math.min(ph,360-ph)<2?'المحاق':Math.abs(ph-90)<3?'التربيع الأول':Math.abs(ph-180)<3?'البدر':Math.abs(ph-270)<3?'التربيع الأخير':ph<90?'هلال متزايد':ph<180?'أحدب متزايد':ph<270?'أحدب متناقص':'هلال متناقص';$('date').value=dateStr(t);$('time').value=timeStr(t);let n=new Date(t+TZ);$('clock').value=n.getUTCHours()*60+n.getUTCMinutes();$('clocklabel').textContent=timeStr(t);$('cycle').max=(end-start)/D;$('cycle').value=(t-start)/D;$('cyclelabel').textContent=fmt(age/24,2)+' يوم';try{$('hijri').textContent=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{dateStyle:'full',timeZone:'Asia/Riyadh'}).format(new Date(t))+' — تقويم أم القرى'}catch(e){$('hijri').textContent='التاريخ الهجري غير مدعوم في المتصفح'}let metrics=[['ارتفاع القمر',fmt(p.m.h)+'°',p.m.h>0?'≈ '+fmt(p.m.h/10)+' قبضة فوق الأفق':'تحت الأفق'],['اتجاه القمر',fmt(p.m.az)+'°',dir(p.m.az)],['الاستطالة',fmt(p.elong)+'°','الفاصل الزاوي بين الشمس والقمر'],['فرق الاتجاه',fmt(Math.abs(delta))+'°',delta>=0?'يمين الشمس عند مواجهتها':'يسار الشمس عند مواجهتها'],['إضاءة القمر',fmt(p.ill*100)+'%',phaseName],['عمر القمر',Math.floor(age/24)+' ي '+Math.floor(age%24)+' س','من الاقتران السابق'],['فرق الغروبين',Number.isFinite(lag)?(lag<0?'−':'+')+duration(Math.abs(lag)):'غير متاح',st.upAtSunset===true?'القمر يغرب بعد الشمس':st.upAtSunset===false?'آخر غروب للقمر قبل الشمس':'غير متاح']];timing(t,st);$('metrics').innerHTML=metrics.map(([a,b,c])=>`<div class="metric"><small>${a}</small><b>${b}</b><small>${c}</small></div>`).join('');$('conj').textContent='الاقتران السابق: '+dateStr(start)+' '+timeStr(start)+' | التالي: '+dateStr(end)+' '+timeStr(end);$('guide').textContent=p.m.h<=0?'مركز القمر عند الأفق أو تحته في هذا الوقت؛ لا تبحث عنه فوق الأفق.':'اتجه نحو '+dir(p.m.az)+' عند '+fmt(p.m.az)+'°، ثم ارفع نظرك '+fmt(p.m.h)+'° فوق الأفق (نحو '+fmt(p.m.h/10)+' قبضة).'+(p.s.h>-.833?' الشمس لم تغرب تمامًا؛ تجنب الرصد البصري باتجاهها.':' وجود القمر فوق الأفق لا يضمن رؤيته.');$('target').textContent=angles(p.m.az,p.m.h);sky(p,st);$('compassPanel').hidden=!$('showCompass').checked;if($('showCompass').checked)compass(p);orbit(p);$('error').textContent=''}catch(e){stop();$('error').textContent='تعذر الحساب: '+e.message}}
 function stop(){playing=false;cancelAnimationFrame(frame);last=0;$('play').textContent='▶ تشغيل'}
 function jump(x,nextMode='manual'){stop();if(Number.isFinite(x)){mode=nextMode;t=Math.max(Date.parse('1901-01-01T00:00:00+03:00'),Math.min(Date.parse('2099-12-31T23:59:00+03:00'),x));if(mode==='auto'){let ss=events(t,...loc()).ss;if(Number.isFinite(ss))t=ss;else{mode='manual';render();$('error').textContent='لا يوجد غروب محسوب لهذا اليوم؛ تم استخدام الوقت اليدوي.';return}}render()}}
 function inputTime(){jump(Date.parse($('date').value+'T'+$('time').value+':00+03:00'),'manual')}
